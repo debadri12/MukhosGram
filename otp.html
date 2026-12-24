@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | OTP Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-top">
+    <div class="container auth-top-inner">
+      <span class="auth-brand">MukhoshGram</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1 data-i18n="otpTitle">OTP Verification</h1>
+      <p id="otpInfo" class="auth-sub"></p>
+      <form id="otpForm" class="auth-form">
+        <label for="otpInput" data-i18n="otpEnterCode">Enter the 6-digit code</label>
+        <input id="otpInput" type="text" inputmode="numeric" maxlength="6" required />
+        <button type="submit" class="btn btn-primary" data-i18n="otpVerifyBtn">Verify OTP</button>
+      </form>
+      <p class="auth-hint" data-i18n="otpHint">After verification you will be taken to your dashboard.</p>
+      <p class="auth-hint"><a href="login.html">Back to login</a></p>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      function applyLang() {
+        if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        applyLang();
+        var pending = null;
+        try {
+          pending = JSON.parse(sessionStorage.getItem('mm_pending') || 'null');
+        } catch (e) {
+          pending = null;
+        }
+
+        var info = document.getElementById('otpInfo');
+        if (!pending) {
+          if (info) info.textContent = t('loginRequired');
+          var form = document.getElementById('otpForm');
+          if (form) form.style.display = 'none';
+          return;
+        }
+
+        if (info) {
+          info.textContent = t('otpDemoNotice', { contact: pending.contact || '...' });
+        }
+
+        var form = document.getElementById('otpForm');
+        if (form) {
+          form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var code = document.getElementById('otpInput').value.trim();
+            try {
+              var data;
+              if (pending.role === 'seller') {
+                data = await MM.api('/api/seller/verify-otp', { method: 'POST', body: { username: pending.username, email: pending.email, otp: code } });
+              } else if (pending.role === 'buyer') {
+                data = await MM.api('/api/buyer/verify-otp', { method: 'POST', body: { contact: pending.contact, otp: code } });
+              } else {
+                throw new Error('Unknown pending role');
+              }
+              MM.setToken(data.token);
+              location.href = 'index.html';
+            } catch (err) {
+              var n = document.getElementById('otpInfo');
+              if (n) n.textContent = err.message || t('otpInvalid');
+            }
+          });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (typeof setLanguage === 'function') setLanguage(btn.getAttribute('data-lang'));
+            applyLang();
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

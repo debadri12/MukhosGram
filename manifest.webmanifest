@@ -1,0 +1,16 @@
+{
+  "name": "MukhoshGram — Charida Chhau Craft Digital Empowerment",
+  "short_name": "MukhoshGram",
+  "description": "SIFC Project PWA for Charida Chhau Mask Artisans: Bengali & Kudmali Voice-to-Listing, Dynamic GI-Tag QR Passports, and Zero-Commission UPI Escrow.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#b8332a",
+  "icons": [
+    {
+      "src": "assets/mask-durga.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

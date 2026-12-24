@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | Access &amp; Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-top">
+    <div class="container auth-top-inner">
+      <span class="auth-brand">MukhoshGram</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1 data-i18n="authTitle">Access &amp; Login</h1>
+      <p class="auth-sub" data-i18n="authSub">Choose your role to continue</p>
+
+      <div class="auth-roles" role="tablist">
+        <button type="button" class="auth-role is-active" data-role="admin" data-i18n="roleAdmin">Admin</button>
+        <button type="button" class="auth-role" data-role="seller" data-i18n="roleSeller">Seller</button>
+        <button type="button" class="auth-role" data-role="buyer" data-i18n="roleBuyer">Buyer</button>
+      </div>
+
+      <div id="authPanels">
+        <form id="adminLoginForm" class="auth-form" style="display:none;">
+          <label for="adminEmail" data-i18n="adminEmailLabel">Admin Email</label>
+          <input id="adminEmail" type="email" required placeholder="you@example.com" />
+          <p class="auth-hint" data-i18n="adminOnlyHint">Only the two allow-listed admin emails can log in.</p>
+          <button type="submit" class="btn btn-primary" data-i18n="adminLoginBtn">Verify &amp; Login</button>
+        </form>
+
+        <div id="sellerPanel" style="display:none;">
+          <div class="auth-mode-toggle">
+            <span id="sellerModeLabel" data-i18n="sellerModeLogin">Seller login</span>
+            · <button type="button" id="sellerModeToggle" data-i18n="createAccountLink">Create new account</button>
+          </div>
+          <form id="sellerLoginForm" class="auth-form" style="margin-top:0.75rem;">
+            <div id="sellerNameWrap" style="display:none;">
+              <label for="sellerName" data-i18n="sellerNameLabel">Full Name (for new account)</label>
+              <input id="sellerName" type="text" placeholder="e.g., Ramesh Sutradhar" />
+            </div>
+            <label for="sellerUsername" data-i18n="sellerUsernameLabel">Username</label>
+            <input id="sellerUsername" type="text" required placeholder="e.g., ramesh" />
+            <label for="sellerEmail" data-i18n="sellerEmailLabel">Email (OTP will be sent here)</label>
+            <input id="sellerEmail" type="email" required placeholder="you@example.com" />
+            <button type="submit" class="btn btn-primary" id="sellerSubmitBtn" data-i18n="sellerSendOtpBtn">Send OTP</button>
+            <p class="auth-hint" data-i18n="sellerOtpHint">After submitting, continue to the OTP page.</p>
+          </form>
+        </div>
+
+        <div id="buyerPanel" style="display:none;">
+          <div class="auth-mode-toggle">
+            <span id="buyerModeLabel" data-i18n="buyerModeLogin">Buyer login / register</span>
+            · <button type="button" id="buyerModeToggle" data-i18n="createAccountLink">Create new account</button>
+          </div>
+          <form id="buyerRegisterForm" class="auth-form" style="margin-top:0.75rem;">
+            <label for="buyerName" data-i18n="buyerNameLabel">Full Name</label>
+            <input id="buyerName" type="text" required placeholder="e.g., Priya Sen" />
+            <label for="buyerEmail" data-i18n="buyerEmailLabel">Email (OTP will be sent here)</label>
+            <input id="buyerEmail" type="email" required placeholder="you@example.com" />
+            <label for="buyerPhone" data-i18n="buyerPhoneLabel">Phone Number (optional)</label>
+            <input id="buyerPhone" type="tel" placeholder="+91 98..." />
+            <p class="auth-hint" data-i18n="buyerContactHint">Enter email; the OTP will be sent to your email address.</p>
+            <button type="submit" class="btn btn-primary" id="buyerSubmitBtn" data-i18n="buyerSendOtpBtn">Send OTP</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="authNotice" class="auth-notice"></div>
+      <a id="otpLink" href="otp.html" style="display:none;" data-i18n="openOtpLink">Open OTP Verification</a>
+      <div class="auth-links">
+        <a href="index.html" data-i18n="backToHome">← Back to Home</a>
+        <a href="buyer.html" data-i18n="goBuyerDash">Buyer Dashboard</a>
+        <a href="seller.html" data-i18n="goSellerDash">Seller Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      function showNotice(msg) {
+        var n = document.getElementById('authNotice');
+        if (!n) return;
+        n.textContent = msg || '';
+        n.classList.add('is-visible');
+      }
+      function applyLang() {
+        if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        applyLang();
+        var role = new URLSearchParams(location.search).get('role');
+        var current = role || 'admin';
+        var sellerCreate = false;
+        var buyerCreate = false;
+
+        function selectRole(r) {
+          current = r;
+          var admin = document.getElementById('adminLoginForm');
+          var seller = document.getElementById('sellerPanel');
+          var buyer = document.getElementById('buyerPanel');
+          if (admin) admin.style.display = r === 'admin' ? '' : 'none';
+          if (seller) seller.style.display = r === 'seller' ? '' : 'none';
+          if (buyer) buyer.style.display = r === 'buyer' ? '' : 'none';
+          document.querySelectorAll('.auth-role').forEach(function (btn) {
+            btn.classList.toggle('is-active', btn.getAttribute('data-role') === r);
+          });
+          var card = document.querySelector('.auth-card');
+          if (card) {
+            card.style.borderTop = r === 'admin' ? '4px solid #d62828' : (r === 'seller' ? '4px solid #f77f00' : '4px solid #fcbf49');
+          }
+        }
+        selectRole(current);
+        document.querySelectorAll('.auth-role').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectRole(btn.getAttribute('data-role'));
+          });
+        });
+
+        function setSellerMode(create) {
+          sellerCreate = !!create;
+          var wrap = document.getElementById('sellerNameWrap');
+          var label = document.getElementById('sellerModeLabel');
+          var toggle = document.getElementById('sellerModeToggle');
+          if (wrap) wrap.style.display = sellerCreate ? '' : 'none';
+          if (label) label.textContent = sellerCreate ? t('sellerModeCreate') : t('sellerModeLogin');
+          if (toggle) toggle.textContent = sellerCreate ? t('useExistingAccount') : t('createAccountLink');
+        }
+        function setBuyerMode(create) {
+          buyerCreate = !!create;
+          var label = document.getElementById('buyerModeLabel');
+          var toggle = document.getElementById('buyerModeToggle');
+          if (label) label.textContent = buyerCreate ? t('buyerModeCreate') : t('buyerModeLogin');
+          if (toggle) toggle.textContent = buyerCreate ? t('useExistingAccount') : t('createAccountLink');
+        }
+        var sToggle = document.getElementById('sellerModeToggle');
+        if (sToggle) sToggle.addEventListener('click', function () { setSellerMode(!sellerCreate); });
+        var bToggle = document.getElementById('buyerModeToggle');
+        if (bToggle) bToggle.addEventListener('click', function () { setBuyerMode(!buyerCreate); });
+        setSellerMode(false);
+        setBuyerMode(false);
+
+        var af = document.getElementById('adminLoginForm');
+        if (af) {
+          af.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var email = document.getElementById('adminEmail').value.trim();
+            try {
+              var data = await MM.api('/api/admin/login', { method: 'POST', body: { email: email } });
+              MM.setToken(data.token);
+              location.href = 'admin.html';
+            } catch (err) {
+              showNotice(err.message || 'Admin access denied');
+            }
+          });
+        }
+
+        var sf = document.getElementById('sellerLoginForm');
+        if (sf) {
+          sf.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var name = document.getElementById('sellerName').value.trim();
+            var username = document.getElementById('sellerUsername').value.trim();
+            var email = document.getElementById('sellerEmail').value.trim();
+            try {
+              var data = await MM.api('/api/seller/request-otp', { method: 'POST', body: { username: username, email: email, name: name } });
+              sessionStorage.setItem('mm_pending', JSON.stringify({ role: 'seller', username: username, email: email }));
+              location.href = 'otp.html';
+            } catch (err) {
+              showNotice(err.message || 'Error');
+            }
+          });
+        }
+
+        var bf = document.getElementById('buyerRegisterForm');
+        if (bf) {
+          bf.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var name = document.getElementById('buyerName').value.trim();
+            var phone = document.getElementById('buyerPhone').value.trim();
+            var email = document.getElementById('buyerEmail').value.trim();
+            try {
+              var data = await MM.api('/api/buyer/register', { method: 'POST', body: { name: name, phone: phone, email: email } });
+              sessionStorage.setItem('mm_pending', JSON.stringify({ role: 'buyer', contact: data.contact }));
+              location.href = 'otp.html';
+            } catch (err) {
+              showNotice(err.message || 'Error');
+            }
+          });
+        }
+
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (typeof setLanguage === 'function') setLanguage(btn.getAttribute('data-lang'));
+            applyLang();
+            setSellerMode(sellerCreate);
+            setBuyerMode(buyerCreate);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

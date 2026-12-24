@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-top">
+    <div class="container auth-top-inner">
+      <span class="auth-brand">MukhoshGram</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-main">
+    <div id="adminRoot">
+      <div class="dash-card">
+        <h1 data-i18n="adminDashboardTitle">Admin Dashboard</h1>
+        <p class="auth-sub" id="adminInfoLine"></p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h2 data-i18n="adminOverview">Platform Overview</h2>
+          <ul class="kv-list">
+            <li><span data-i18n="adminProducts">Products</span>: <span id="countProducts">0</span></li>
+            <li><span data-i18n="adminOrders">Orders</span>: <span id="countOrders">0</span></li>
+            <li><span data-i18n="adminTickets">Tickets</span>: <span id="countTickets">0</span></li>
+            <li><span data-i18n="adminBuyers">Buyers</span>: <span id="countBuyers">0</span></li>
+            <li><span data-i18n="adminSellers">Sellers</span>: <span id="countSellers">0</span></li>
+          </ul>
+          <h3 data-i18n="adminAllowedEmails">Allowed Admin Emails</h3>
+          <div id="adminEmailsList"></div>
+        </div>
+        <div class="dash-card">
+          <h2 data-i18n="adminProducts">Products</h2>
+          <div id="adminProductsList"></div>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="adminOrders">Orders</h2>
+        <div id="adminOrdersList"></div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="adminTickets">Tickets</h2>
+        <div id="adminTicketsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      function applyLang() {
+        if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+      }
+
+      async function init() {
+        applyLang();
+        var session = await MM.getSession();
+        var root = document.getElementById('adminRoot');
+        if (!session || session.user.type !== 'admin') {
+          root.innerHTML = '<p>' + t('loginRequired') + ' <a href="login.html">Login</a></p>';
+          return;
+        }
+
+        var info = document.getElementById('adminInfoLine');
+        if (info) info.textContent = (t('welcomeAdmin') + ', ' + session.user.email);
+
+        // allow-list
+        var emailsData = await MM.api('/api/admin/emails');
+        var emailsEl = document.getElementById('adminEmailsList');
+        if (emailsEl) emailsEl.innerHTML = (emailsData.emails || []).map(function (e) { return '<div>' + esc(e) + '</div>'; }).join('');
+
+        // products
+        var masksData = await MM.api('/api/masks');
+        var masks = masksData.masks || [];
+        var productsEl = document.getElementById('adminProductsList');
+        if (productsEl) {
+          if (!masks.length) {
+            productsEl.innerHTML = '<p>' + t('noProductsYet') + '</p>';
+          } else {
+            productsEl.innerHTML = masks
+              .map(function (p) {
+                return (
+                  '<div class="order-row">' +
+                  '<div style="flex:1; min-width:240px;">' +
+                  '<div><strong>' + esc(p.title) + '</strong> <span class="tag-chip tag-chip--gi">' + esc(p.giId) + '</span></div>' +
+                  '<div>₹' + Number(p.price).toLocaleString('en-IN') + ' · ' + esc(p.artisan) + '</div>' +
+                  '<div>' + esc((p.backstory || '').slice(0, 80)) + '...</div>' +
+                  '</div>' +
+                  (p.qrDataUrl ? '<div><img src="' + esc(p.qrDataUrl) + '" alt="QR" style="width:72px;height:72px;" /></div>' : '')
+                );
+              })
+              .join('');
+          }
+        }
+
+        // orders
+        var ordersData = await MM.api('/api/orders');
+        var orders = ordersData.orders || [];
+        var ordersEl = document.getElementById('adminOrdersList');
+        if (!ordersEl) return;
+        if (!orders.length) {
+          ordersEl.innerHTML = '<p>' + t('noOrdersYet') + '</p>';
+        } else {
+          ordersEl.innerHTML = orders
+            .map(function (o) {
+              var items = o.items.map(function (i) { return esc(i.title) + ' ×' + i.qty; }).join(', ');
+              return (
+                '<div class="order-row">' +
+                '<div style="flex:1; min-width:240px;">' +
+                '<div><strong>' + esc(o.id) + '</strong> — ' + esc(o.buyerName) + '</div>' +
+                '<div>' + esc(items) + ' — ₹' + Number(o.total).toLocaleString('en-IN') + '</div>' +
+                '<div>' + esc(o.status) + ' · ' + esc(o.createdAt) + '</div>' +
+                '</div>' +
+                '<div>₹' + Number(o.total).toLocaleString('en-IN') + '</div></div>'
+              );
+            })
+            .join('');
+        }
+
+        // tickets
+        var ticketsData = await MM.api('/api/tickets');
+        var tickets = ticketsData.tickets || [];
+        var ticketsEl = document.getElementById('adminTicketsList');
+        if (!ticketsEl) return;
+        if (!tickets.length) {
+          ticketsEl.innerHTML = '<p>' + t('noTicketsYet') + '</p>';
+        } else {
+          ticketsEl.innerHTML = tickets
+            .map(function (tkt) {
+              return (
+                '<div class="order-row">' +
+                '<div style="flex:1; min-width:240px;">' +
+                '<div><strong>' + esc(tkt.id) + '</strong> — ' + esc(tkt.program) + ' × ' + tkt.qty + '</div>' +
+                '<div>' + esc(tkt.tier) + ' · ' + esc(tkt.guestName) + ' (' + esc(tkt.contact) + ')</div>' +
+                '</div>' +
+                '<div>₹' + Number(tkt.total).toLocaleString('en-IN') + '</div></div>'
+              );
+            })
+            .join('');
+        }
+
+        // counts
+        document.getElementById('countProducts').textContent = masks.length;
+        document.getElementById('countOrders').textContent = orders.length;
+        document.getElementById('countTickets').textContent = tickets.length;
+        var buyersData = await MM.api('/api/buyers');
+        document.getElementById('countBuyers').textContent = (buyersData.buyers || []).length;
+        var sellersData = await MM.api('/api/sellers');
+        document.getElementById('countSellers').textContent = (sellersData.sellers || []).length;
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

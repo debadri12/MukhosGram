@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | Seller Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-top">
+    <div class="container auth-top-inner">
+      <span class="auth-brand">MukhoshGram</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-main">
+    <div id="sellerRoot">
+      <div class="dash-card">
+        <h1 data-i18n="sellerDashboardTitle">Seller Dashboard</h1>
+        <p class="auth-sub" id="sellerInfoLine"></p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h2 data-i18n="sellerMyProducts">My Products</h2>
+          <div id="sellerProductsList"></div>
+        </div>
+        <div class="dash-card">
+          <h2 data-i18n="sellerAddProductTitle">Add a New Mask</h2>
+          <form id="addMaskForm" class="auth-form">
+            <div class="field">
+              <label for="addMaskTitle" data-i18n="maskNameLabel">Mask Name</label>
+              <input id="addMaskTitle" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addMaskArtisan" data-i18n="artisanNameLabel">Artisan / Family Name</label>
+              <input id="addMaskArtisan" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addMaskCategory" data-i18n="categoryLabel">Category</label>
+              <select id="addMaskCategory">
+                <option value="mythological">Mythological</option>
+                <option value="warrior">Warrior</option>
+                <option value="folk">Folk &amp; Decor</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addMaskSize" data-i18n="sizeLabel">Size</label>
+              <input id="addMaskSize" type="text" required />
+            </div>
+            <div class="field">
+              <label for="addMaskPrice" data-i18n="priceLabel">Selling Price (INR)</label>
+              <input id="addMaskPrice" type="number" min="250" step="50" required />
+            </div>
+            <div class="field">
+              <label for="addMaskImage" data-i18n="photoPresetLabel">Select Photo</label>
+              <select id="addMaskImage">
+                <option value="assets/mask-durga.jpg">Durga Style Photo</option>
+                <option value="assets/mask-mahishasura.jpg">Mahishasura Photo</option>
+                <option value="assets/mask-ganesha.jpg">Ganesha Photo</option>
+                <option value="assets/mask-gauri.jpg">Gauri Photo</option>
+                <option value="assets/mask-kathakali-green.jpg">Kathakali Green Photo</option>
+                <option value="assets/mask-kathakali-dual.jpg">Kathakali Dual Photo</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addMaskStory" data-i18n="backstoryLabel">Artisan Backstory / Craft Details</label>
+              <textarea id="addMaskStory" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="publishMaskBtn">Publish Mask</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="sellerOrders">Orders (containing your products)</h2>
+        <div id="sellerOrdersList"></div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="sellerTickets">Ticket Bookings</h2>
+        <div id="sellerTicketsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      function applyLang() {
+        if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+      }
+
+      async function init() {
+        applyLang();
+        var session = await MM.getSession();
+        var root = document.getElementById('sellerRoot');
+        if (!session || session.user.type !== 'seller') {
+          root.innerHTML = '<p>' + t('loginRequired') + ' <a href="login.html">Login</a></p>';
+          return;
+        }
+
+        var info = document.getElementById('sellerInfoLine');
+        if (info) info.textContent = (t('welcomeSeller') + ', ' + session.user.username) + ' | ' + (session.user.phone || '');
+
+        // my products
+        var myData = await MM.api('/api/masks?mine=true');
+        var myProducts = myData.masks || [];
+        var allData = await MM.api('/api/masks');
+        var allProducts = allData.masks || [];
+        var prodById = {};
+        allProducts.forEach(function (p) { prodById[p.id] = p; });
+
+        var prodsEl = document.getElementById('sellerProductsList');
+        if (!prodsEl) return;
+        if (!myProducts.length) {
+          prodsEl.innerHTML = '<p>' + t('noProductsYet') + '</p>';
+        } else {
+          prodsEl.innerHTML = myProducts
+            .map(function (p) {
+              return (
+                '<div class="order-row">' +
+                '<div style="flex:1; min-width:240px;">' +
+                '<div><strong>' + esc(p.title) + '</strong> <span class="tag-chip tag-chip--gi">' + esc(p.giId) + '</span></div>' +
+                '<div>₹' + Number(p.price).toLocaleString('en-IN') + ' · ' + esc(p.size || '') + '</div>' +
+                '<div>' + esc((p.backstory || '').slice(0, 90)) + '...</div>' +
+                '</div></div>'
+              );
+            })
+            .join('');
+        }
+
+        // orders containing this seller's products
+        var ordersData = await MM.api('/api/orders');
+        var myOrders = (ordersData.orders || []).filter(function (o) {
+          return o.items.some(function (i) {
+            var p = prodById[i.id];
+            return p && p.seller === session.user.username;
+          });
+        });
+        var ordersEl = document.getElementById('sellerOrdersList');
+        if (!ordersEl) return;
+        if (!myOrders.length) {
+          ordersEl.innerHTML = '<p>' + t('noOrdersYet') + '</p>';
+        } else {
+          ordersEl.innerHTML = myOrders
+            .map(function (o) {
+              var items = o.items.map(function (i) { return esc(i.title) + ' ×' + i.qty; }).join(', ');
+              return (
+                '<div class="order-row">' +
+                '<div style="flex:1; min-width:240px;">' +
+                '<div><strong>' + esc(o.id) + '</strong></div>' +
+                '<div>' + esc(items) + ' — ₹' + Number(o.total).toLocaleString('en-IN') + '</div>' +
+                '</div>' +
+                '<div>₹' + Number(o.total).toLocaleString('en-IN') + '</div></div>'
+              );
+            })
+            .join('');
+        }
+
+        // ticket bookings
+        var ticketsData = await MM.api('/api/tickets');
+        var tickets = ticketsData.tickets || [];
+        var ticketsEl = document.getElementById('sellerTicketsList');
+        if (!ticketsEl) return;
+        if (!tickets.length) {
+          ticketsEl.innerHTML = '<p>' + t('noTicketsYet') + '</p>';
+        } else {
+          ticketsEl.innerHTML = tickets
+            .map(function (tkt) {
+              return (
+                '<div class="order-row">' +
+                '<div style="flex:1; min-width:240px;">' +
+                '<div><strong>' + esc(tkt.id) + '</strong> — ' + esc(tkt.program) + '</div>' +
+                '<div>' + esc(tkt.tier) + ' × ' + tkt.qty + ' · ' + esc(tkt.guestName) + ' (' + esc(tkt.contact) + ')</div>' +
+                '</div>' +
+                '<div>' + (tkt.checkedIn ? '<span style="color:var(--accent-forest);font-weight:700;">' + t('checkedInBadge') + '</span>' : '<button type="button" class="btn btn-forest btn-sm" data-checkin="' + esc(tkt.id) + '">' + t('checkInBtn') + '</button>') + '</div></div>'
+              );
+            })
+            .join('');
+        }
+
+        // check-in buttons
+        document.querySelectorAll('[data-checkin]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            var id = btn.getAttribute('data-checkin');
+            try {
+              await MM.api('/api/tickets/checkin', { method: 'POST', body: { id: id } });
+              location.reload();
+            } catch (err) {
+              alert(err.message || 'Check-in failed');
+            }
+          });
+        });
+
+        // add mask form
+        var form = document.getElementById('addMaskForm');
+        if (form) {
+          form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var payload = {
+              title: document.getElementById('addMaskTitle').value.trim(),
+              artisan: document.getElementById('addMaskArtisan').value.trim(),
+              category: document.getElementById('addMaskCategory').value,
+              size: document.getElementById('addMaskSize').value.trim(),
+              price: Number(document.getElementById('addMaskPrice').value),
+              image: document.getElementById('addMaskImage').value,
+              backstory: document.getElementById('addMaskStory').value.trim()
+            };
+            try {
+              await MM.api('/api/masks', { method: 'POST', body: payload });
+              location.reload();
+            } catch (err) {
+              alert(err.message || 'Publish failed');
+            }
+          });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

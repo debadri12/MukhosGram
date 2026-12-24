@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | Charida Chhau Masks, Live Dance Stage, Tickets &amp; Seller Store</title>
+  <meta name="description" content="Order authentic GI-tagged Purulia Chhau masks directly from Charida artisans, get cultural fest alerts, watch live Chhau mask dance performances, and book program tickets." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#b8332a" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="has-left-nav">
+  <!-- Live Seller Event & Fest Notification Banner -->
+  <div class="event-strip" role="region" aria-label="Cultural Fest Announcements">
+    <div class="container event-strip__inner">
+      <div class="event-strip__msg">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="topEventAnnouncement" data-i18n="topBannerLoading">Loading latest Chhau fest announcement...</span>
+      </div>
+      <div class="event-strip__actions">
+        <a href="#live-stage" class="btn btn-gold btn-sm" data-i18n="watchLiveTickets">Watch Live &amp; Tickets</a>
+        <button type="button" class="btn btn-ghost-dark btn-sm" onclick="openAlertModal()" data-i18n="getFestAlerts">&#128276; Get Fest Alerts</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-right utility actions -->
+  <div class="top-utility-bar">
+    <div class="container top-utility-bar__inner">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+      <a href="login.html?role=admin" class="btn btn-secondary btn-sm" data-i18n="navAdminLogin">Admin Login</a>
+      <a href="login.html?role=seller" class="btn btn-secondary btn-sm" data-i18n="navSellerLogin">Seller Login</a>
+      <a href="login.html?role=buyer" class="btn btn-secondary btn-sm" data-i18n="navBuyerLogin">Buyer Login</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="myTicketsBtn" onclick="openMyTicketsModal()">
+        <span data-i18n="navTicketsBtn">&#127915; Tickets</span> (<span id="navTicketCount">1</span>)
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="cartBtn" onclick="openCartModal()">
+        <span data-i18n="navCartBtn">&#128722; Cart</span> (<span id="navCartCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a href="#top" class="brand">
+        <div class="brand__logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11c0-4.5 3.6-8 8-8s8 3.5 8 8c0 4.8-3.3 9-8 10-4.7-1-8-5.2-8-10Z" />
+            <path d="M8.5 10.5c1-.8 2-.8 2.8 0M12.7 10.5c1-.8 2-.8 2.8 0" />
+            <path d="M9.5 15.2c1.5 1 3.5 1 5 0" />
+            <path d="M6 5l2.5 2M18 5l-2.5 2M12 2v2" />
+          </svg>
+        </div>
+        <div class="brand__text">
+          <span class="brand__name" data-i18n="brandName">MukhoshGram</span>
+          <span class="brand__sub" data-i18n="brandSub">Charida Chhau Store &amp; Stage</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#catalog" data-i18n="navShopMasks">Shop Masks</a></li>
+        <li><a href="#live-stage" class="nav-pill-highlight" data-i18n="navLiveDance">&#9654; Live Dance &amp; Tickets</a></li>
+        <li><a href="#events" data-i18n="navFests">Fests &amp; Events</a></li>
+        <li><a href="#seller-hub"><span data-i18n="navSellerHub">Seller Hub</span> <span class="count-badge" id="navOrderBadge">2</span></a></li>
+        <li><a href="#heritage" data-i18n="navArtisanStory">Artisan Story</a></li>
+      </ul>
+
+      <div class="nav-actions nav-actions--leftonly">
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero__glass-panel">
+          <div class="hero__tags">
+            <span class="tag-chip tag-chip--gi" data-i18n="heroTagGi">&#10003; GI-Tagged Purulia Chhau</span>
+            <span class="tag-chip" data-i18n="heroTagDirect">Direct Artisan Orders</span>
+            <span class="tag-chip" data-i18n="heroTagLive">Live Dance &amp; Fest Tickets</span>
+          </div>
+          <h1 data-i18n="heroTitle">Shop Authentic Chhau Masks, Watch Live Dance &amp; Join Our Cultural Fests</h1>
+          <p class="lead" data-i18n="heroLead">
+            Buy handcrafted masks straight from Charida&rsquo;s master artisan families in Mukhosgram, Purulia&mdash;with zero middlemen.
+            Watch live Chhau mask dance performances from anywhere, book arena or stream tickets, and receive instant alerts for upcoming village Melas.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#catalog" class="btn btn-primary" data-i18n="heroBtnShop">Shop Handcrafted Masks</a>
+            <a href="#live-stage" class="btn btn-gold" data-i18n="heroBtnLive">&#9654; Watch Live &amp; Tickets</a>
+            <a href="#seller-hub" class="btn btn-secondary" data-i18n="heroBtnSeller">Seller Hub</a>
+          </div>
+
+          <div class="hero__stats">
+            <div>
+              <div class="stat-item__num" data-i18n="stat1Num">300+ Families</div>
+              <div class="stat-item__label" data-i18n="stat1Label">Artisans selling directly with 0% middleman cut</div>
+            </div>
+            <div>
+              <div class="stat-item__num" data-i18n="stat2Num">Live Chhau</div>
+              <div class="stat-item__label" data-i18n="stat2Label">Stream performances or book arena seats in Mukhosgram</div>
+            </div>
+            <div>
+              <div class="stat-item__num" data-i18n="stat3Num">NH 116B Hub</div>
+              <div class="stat-item__label" data-i18n="stat3Label">Crush-proof dispatch via India Post &amp; festival kiosk</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Direct Artisan Mask Store -->
+    <section class="section section--linen" id="catalog">
+      <div class="container">
+        <div class="catalog-toolbar">
+          <div>
+            <span class="eyebrow" data-i18n="catalogEyebrow">Direct From Charida Artisans</span>
+            <h2 style="margin-bottom: 0.25rem;" data-i18n="catalogTitle">Shop Purulia Chhau Masks</h2>
+            <p class="lead" style="font-size: 0.96rem;" data-i18n="catalogLead">
+              Add masks to your cart or place an instant direct order. Every order goes straight to the Seller Hub for kiosk packing &amp; India Post dispatch.
+            </p>
+          </div>
+
+          <div class="catalog-controls">
+            <input type="search" id="catalogSearch" class="search-input" placeholder="Search mask or artisan..." data-i18n-placeholder="catalogSearchPlaceholder" aria-label="Search masks" />
+            <div class="filter-pills" id="catalogFilters">
+              <button type="button" class="filter-pill is-active" data-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="filter-pill" data-filter="mythological" data-i18n="filterMythological">Mythological</button>
+              <button type="button" class="filter-pill" data-filter="warrior" data-i18n="filterWarrior">Warrior</button>
+              <button type="button" class="filter-pill" data-filter="folk" data-i18n="filterFolk">Folk &amp; Decor</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mask-grid" id="maskCatalogGrid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Watch Live Performance & Get Chhau Dance Program Tickets -->
+    <section class="section section--dark" id="live-stage">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 2rem;">
+          <span class="eyebrow" data-i18n="liveEyebrow">Live Cultural Broadcast &amp; Arena Passes</span>
+          <h2 data-i18n="liveTitle">Watch Live Chhau Performance &amp; Book Program Tickets</h2>
+          <p class="lead" data-i18n="liveLead">
+            Stream live Purulia Chhau recitals directly from the Mukhosgram open-air arena, cheer with fellow viewers,
+            or reserve front-row seats and backstage workshop tours for upcoming dance programs.
+          </p>
+        </div>
+
+        <div class="stage-layout">
+          <!-- Left: Live Performance Video Stage -->
+          <div class="stage-player-card">
+            <div class="stage-screen">
+              <iframe
+                id="youtubeStageFrame"
+                src="https://www.youtube.com/embed/hWaumiLwg2U?rel=0&amp;modestbranding=1"
+                title="Purulia Chhau Mask Dance Live Performance Video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>
+              <canvas id="liveStageCanvas" class="is-hidden" width="960" height="570" aria-label="Interactive Chhau Mask Dance Stage Preview"></canvas>
+              <div class="stage-overlay-top" id="stageOverlayTop">
+                <span class="stage-pill stage-pill--live">
+                  <span class="live-dot" style="background:#fff;"></span>
+                  <span id="liveStreamBadgeText" data-i18n="liveBadgeStreaming">LIVE &middot; Chhau Performance Stream</span>
+                </span>
+                <span class="stage-pill">
+                  &#128065; <span id="liveViewerCount">348</span> <span data-i18n="watchingWord">watching</span> &middot; <span id="liveActTitle">Act I: Mahishasuramardini</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="stage-controls">
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" class="btn btn-primary btn-sm" id="togglePlayerModeBtn" data-i18n="btnInteractiveStage">&#127916; Interactive Stage Mode</button>
+                <button type="button" class="btn btn-ghost-dark btn-sm is-hidden" id="toggleStreamBtn" data-i18n="btnPauseStage">&#10074;&#10074; Pause Stage</button>
+                <button type="button" class="btn btn-ghost-dark btn-sm" id="toggleAudioBtn" data-i18n="btnPlayDhamsa">&#128264; Play Dhamsa Beat</button>
+                <a href="https://www.youtube.com/watch?v=hWaumiLwg2U" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" data-i18n="btnWatchYoutube">Watch on YouTube &#8599;</a>
+              </div>
+              <span style="font-size:0.8rem; color:#d7cbc1;" id="stageProgramClock" data-i18n="stageClock">Featured Chhau Dance Clip &middot; NH 116B Open Stage</span>
+            </div>
+
+            <div class="act-switcher" role="group" aria-label="Switch streaming session clip or act">
+              <button type="button" class="act-btn is-active" data-act="0" data-start="0" data-i18n="session1">Session 1: Opening Dance (0:00)</button>
+              <button type="button" class="act-btn" data-act="1" data-start="45" data-i18n="session2">Session 2: Mid-Act Leap (0:45)</button>
+              <button type="button" class="act-btn" data-act="2" data-start="90" data-i18n="session3">Session 3: Finale Rhythm (1:30)</button>
+            </div>
+
+            <div class="stage-chat-box">
+              <div class="reaction-row">
+                <button type="button" class="react-btn" onclick="sendReactionKey('reactMsgApplaud')" data-i18n="reactApplaud">&#128079; Applaud</button>
+                <button type="button" class="react-btn" onclick="sendReactionKey('reactMsgDhamsa')" data-i18n="reactDhamsa">&#129345; Dhamsa</button>
+                <button type="button" class="react-btn" onclick="sendReactionKey('reactMsgMask')" data-i18n="reactMaskArt">&#127917; Mask Art</button>
+                <button type="button" class="react-btn" onclick="sendReactionKey('reactMsgBravo')" data-i18n="reactBravo">&#128293; Bravo</button>
+              </div>
+              <div class="chat-feed" id="liveChatFeed"></div>
+              <form class="chat-input-row" id="liveChatForm">
+                <input type="text" id="liveChatInput" placeholder="Cheer for the performers or ask about a mask..." data-i18n-placeholder="chatPlaceholder" maxlength="120" required />
+                <button type="submit" class="btn btn-gold btn-sm" data-i18n="chatSend">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Ticket Booking Widget -->
+          <div class="ticket-panel">
+            <span class="eyebrow" style="margin-bottom:0.5rem;" data-i18n="ticketEyebrow">Instant QR E-Ticket</span>
+            <h3 style="margin-bottom:0.35rem;" data-i18n="ticketTitle">Get Chhau Dance Program Tickets</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 1rem;" data-i18n="ticketVenue">
+              Venue: Mukhosgram Open Cultural Arena, 116B NH, Chourda (or join online in HD).
+            </p>
+
+            <form id="ticketBookingForm">
+              <div class="field" style="margin-bottom:0.8rem;">
+                <label for="ticketProgramSelect" data-i18n="ticketProgramLabel">Select Program &amp; Date</label>
+                <select id="ticketProgramSelect">
+                  <option value="Evening Mahishasuramardini Chhau Recital · Tonight 7:00 PM" data-i18n="prog1">Tonight 7:00 PM &mdash; Mahishasuramardini Recital</option>
+                  <option value="Weekend Charida Chhau Mela Gala · Sat 6:30 PM" data-i18n="prog2">Saturday 6:30 PM &mdash; Charida Chhau Mela Gala</option>
+                  <option value="Full-Moon Heritage Dance &amp; Artisan Walk · Sun 5:30 PM" data-i18n="prog3">Sunday 5:30 PM &mdash; Heritage Dance &amp; Workshop</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label data-i18n="ticketTierLabel">Choose Ticket Pass Tier</label>
+                <div class="ticket-tier-list" id="ticketTierList">
+                  <label class="tier-option is-selected">
+                    <span>
+                      <input type="radio" name="ticketTier" value="General Arena Seat|199" checked style="margin-right:0.45rem;" />
+                      <strong data-i18n="tier1Title">General Arena Seat</strong>
+                      <span style="display:block; font-size:0.78rem; color:var(--text-muted); padding-left:1.3rem;" data-i18n="tier1Sub">Open-air seating + village fest access</span>
+                    </span>
+                    <strong>₹199</strong>
+                  </label>
+                  <label class="tier-option">
+                    <span>
+                      <input type="radio" name="ticketTier" value="Front-Row Cultural Pass|499" style="margin-right:0.45rem;" />
+                      <strong data-i18n="tier2Title">Front-Row Cultural Pass</strong>
+                      <span style="display:block; font-size:0.78rem; color:var(--text-muted); padding-left:1.3rem;" data-i18n="tier2Sub">Reserved front seating + artisan tea</span>
+                    </span>
+                    <strong>₹499</strong>
+                  </label>
+                  <label class="tier-option">
+                    <span>
+                      <input type="radio" name="ticketTier" value="VIP Backstage &amp; Mask Tour|999" style="margin-right:0.45rem;" />
+                      <strong data-i18n="tier3Title">VIP Backstage &amp; Mask Tour</strong>
+                      <span style="display:block; font-size:0.78rem; color:var(--text-muted); padding-left:1.3rem;" data-i18n="tier3Sub">Workshop demo + souvenir mini mask</span>
+                    </span>
+                    <strong>₹999</strong>
+                  </label>
+                  <label class="tier-option">
+                    <span>
+                      <input type="radio" name="ticketTier" value="Online HD Live Stream Pass|99" style="margin-right:0.45rem;" />
+                      <strong data-i18n="tier4Title">Online HD Live Stream Pass</strong>
+                      <span style="display:block; font-size:0.78rem; color:var(--text-muted); padding-left:1.3rem;" data-i18n="tier4Sub">Full recital replay + troupe support</span>
+                    </span>
+                    <strong>₹99</strong>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-row" style="margin-top:0.5rem;">
+                <div class="field">
+                  <label for="ticketQty" data-i18n="ticketQtyLabel">Tickets</label>
+                  <select id="ticketQty">
+                    <option value="1" data-i18n="guest1">1 Guest</option>
+                    <option value="2" selected data-i18n="guest2">2 Guests</option>
+                    <option value="3" data-i18n="guest3">3 Guests</option>
+                    <option value="4" data-i18n="guest4">4 Guests</option>
+                    <option value="5" data-i18n="guest5">5 Guests</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="ticketVisitorName" data-i18n="fullNameLabel">Full Name</label>
+                  <input id="ticketVisitorName" type="text" required placeholder="e.g., Priya Mukherjee" data-i18n-placeholder="ticketNamePlaceholder" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:0.8rem;">
+                <label for="ticketVisitorPhone" data-i18n="ticketContactLabel">Phone or Email (for E-Ticket &amp; Fest Alerts)</label>
+                <input id="ticketVisitorPhone" type="text" required placeholder="e.g., +91 98300 00000" data-i18n-placeholder="ticketContactPlaceholder" />
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1.1rem;" id="bookTicketSubmitBtn">
+                Book Tickets &mdash; ₹398
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Cultural Fests, Events & Visitor Alerts -->
+    <section class="section" id="events">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:2rem;">
+          <span class="eyebrow" data-i18n="eventsEyebrow">Seasonal Melas &amp; Visitor Alerts</span>
+          <h2 data-i18n="eventsTitle">Upcoming Cultural Fests &amp; Events in Charida</h2>
+          <p class="lead" data-i18n="eventsLead">
+            Never miss a seasonal Chhau Mela, live mask exhibition, or village dance night. Subscribe to receive instant updates published directly by our artisans and kiosk coordinators.
+          </p>
+        </div>
+
+        <div class="events-layout">
+          <div class="event-cards-grid" id="eventsListGrid">
+            <!-- Populated dynamically by app.js -->
+          </div>
+
+          <aside class="notify-box">
+            <span class="eyebrow" style="margin-bottom:0.5rem;" data-i18n="notifyEyebrow">Visitor Notification Bell</span>
+            <h3 style="margin-bottom:0.4rem;" data-i18n="notifyTitle">Get Cultural Fest Alerts</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;" data-i18n="notifyDesc">
+              Receive updates whenever the Charida Mukhosh Shilpi Samity schedules a Chhau Mela, new mask drop, or live dance broadcast.
+            </p>
+            <form id="visitorAlertForm" style="display:grid; gap:0.75rem; margin-top:1rem;">
+              <div class="field">
+                <label for="alertContact" data-i18n="notifyContactLabel">Email or WhatsApp Number</label>
+                <input id="alertContact" type="text" required placeholder="you@example.com or +91..." data-i18n-placeholder="notifyContactPlaceholder" />
+              </div>
+              <div class="field">
+                <label for="alertInterest" data-i18n="notifyInterestLabel">Notify Me About</label>
+                <select id="alertInterest">
+                  <option data-i18n="interestOpt1">All Chhau Melas &amp; Live Performances</option>
+                  <option data-i18n="interestOpt2">Only Live Streamed Programs</option>
+                  <option data-i18n="interestOpt3">Mask Exhibitions &amp; Workshop Tours</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" data-i18n="subscribeBtn">Subscribe to Fest Alerts</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="enableBrowserNotifBtn" data-i18n="enablePushBtn">
+                &#128276; Enable Browser Push Notifications
+              </button>
+            </form>
+            <p style="font-size:0.78rem; color:var(--text-soft); margin:0.85rem 0 0;" id="subscriberCountNote">
+              142 visitors subscribed for Charida fest updates.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Seller Hub (Manage Orders, List Masks, Publish Event Alerts, Verify Tickets) -->
+    <section class="section section--linen" id="seller-hub">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:2rem;">
+          <span class="eyebrow" data-i18n="sellerEyebrow">Artisan &amp; Kiosk Seller Console</span>
+          <h2 data-i18n="sellerTitle">Seller Hub: Sell Masks, Take Orders &amp; Notify Visitors</h2>
+          <p class="lead" data-i18n="sellerLead">
+            For Charida artisans and Mukhosgram kiosk operators: manage customer orders, publish new handcrafted masks (with voice-assist), broadcast cultural fest alerts to visitors, and check dance program ticket bookings.
+          </p>
+        </div>
+
+        <div class="seller-kpi-grid" id="sellerKpiGrid">
+          <!-- Populated by app.js -->
+        </div>
+
+        <div class="proto-shell">
+          <div class="proto-tabs" role="tablist">
+            <button class="proto-tab is-active" data-seller-tab="orders" onclick="switchSellerTab('orders')" data-i18n="tabOrders">
+              &#128230; Orders Received
+            </button>
+            <button class="proto-tab" data-seller-tab="sell" onclick="switchSellerTab('sell')" data-i18n="tabSell">
+              &#43; Sell a New Mask
+            </button>
+            <button class="proto-tab" data-seller-tab="notify" onclick="switchSellerTab('notify')" data-i18n="tabNotify">
+              &#128226; Post Fest / Event Alert
+            </button>
+            <button class="proto-tab" data-seller-tab="tickets" onclick="switchSellerTab('tickets')" data-i18n="tabTickets">
+              &#127915; Dance Program Tickets
+            </button>
+          </div>
+
+          <!-- Seller Tab 1: Orders Received -->
+          <div class="proto-panel is-active" id="seller-orders">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:1.1rem;">
+              <div>
+                <h3 style="margin-bottom:0.2rem;" data-i18n="ordersQueueTitle">Customer Orders Queue</h3>
+                <p style="margin:0; font-size:0.88rem; color:var(--text-muted);" data-i18n="ordersQueueDesc">
+                  Advance each order through packing, NH 116B India Post pickup, and final delivery / UPI escrow settlement.
+                </p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetDemoData()" data-i18n="resetDemoBtn">Reset Demo Store Data</button>
+            </div>
+            <div class="order-list" id="sellerOrdersList">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Seller Tab 2: Sell a New Mask -->
+          <div class="proto-panel" id="seller-sell">
+            <div class="proto-split">
+              <div>
+                <h3 data-i18n="sellTitle">List a Handcrafted Mask for Sale</h3>
+                <p style="font-size:0.9rem; color:var(--text-muted);" data-i18n="sellDesc">
+                  Use the Bengali/Kudmali voice helper or fill the form to publish a mask directly into the storefront with its GI-tag QR code.
+                </p>
+
+                <div class="voice-box">
+                  <strong style="font-size:0.84rem;" data-i18n="voiceHelperLabel">Quick Bengali / Kudmali Voice Fill:</strong>
+                  <div class="preset-list" id="voicePresets">
+                    <button type="button" class="preset-btn is-selected" data-preset="durga">
+                      <span class="preset-btn__lang" data-i18n="voiceLang1">Bengali (Purulia)</span>
+                      <span class="bn">&ldquo;দুর্গা মুখোশ, বড় সাইজ ১৮ ইঞ্চি, দাম ১২৫০ টাকা&rdquo;</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="mahishasura">
+                      <span class="preset-btn__lang" data-i18n="voiceLang2">Kudmali / Purulia Dialect</span>
+                      <span class="bn">&ldquo;মহিষাসুর মুখা, মাঝারি ১৪ ইঞ্চি, দাম ৯৫০ টাকা&rdquo;</span>
+                    </button>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="voiceMicBtn" data-i18n="speakLiveBtn">&#127908; Speak Live (bn-IN)</button>
+                  <span style="font-size:0.82rem; color:var(--text-muted); margin-left:0.5rem;" id="micStatus" data-i18n="micReady">Ready for voice or manual entry.</span>
+                </div>
+              </div>
+
+              <form id="sellerAddMaskForm" class="output-card">
+                <h4 style="margin-bottom:0.75rem;" data-i18n="listingDetailsTitle">Mask Listing Details</h4>
+                <div class="form-row" style="margin-top:0;">
+                  <div class="field">
+                    <label for="sellMaskTitle" data-i18n="maskNameLabel">Mask Name</label>
+                    <input id="sellMaskTitle" type="text" required value="Goddess Kali (Festival Edition)" />
+                  </div>
+                  <div class="field">
+                    <label for="sellMaskArtisan" data-i18n="artisanNameLabel">Artisan / Family Name</label>
+                    <input id="sellMaskArtisan" type="text" required value="Ramesh &amp; Putul Sutradhar" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sellMaskCategory" data-i18n="categoryLabel">Category</label>
+                    <select id="sellMaskCategory">
+                      <option value="mythological" data-i18n="filterMythological">Mythological</option>
+                      <option value="warrior" data-i18n="filterWarrior">Warrior</option>
+                      <option value="folk" data-i18n="filterFolk">Folk &amp; Decor</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="sellMaskSize" data-i18n="sizeLabel">Size</label>
+                    <input id="sellMaskSize" type="text" required value="16 inch (Performance)" />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="sellMaskPrice" data-i18n="priceLabel">Selling Price (INR)</label>
+                    <input id="sellMaskPrice" type="number" min="250" step="50" required value="1150" />
+                  </div>
+                  <div class="field">
+                    <label for="sellMaskPhotoPreset" data-i18n="photoPresetLabel">Select Photo or Upload</label>
+                    <select id="sellMaskPhotoPreset">
+                      <option value="assets/mask-durga.jpg" data-i18n="photoOptDurga">Durga Style Photo</option>
+                      <option value="assets/mask-mahishasura.jpg" data-i18n="photoOptMahish">Warrior / Mahishasura Photo</option>
+                      <option value="assets/mask-ganesha.jpg" data-i18n="photoOptGanesh">Ganesha Style Photo</option>
+                      <option value="assets/mask-gauri.jpg" data-i18n="photoOptGauri">Maa Gauri Style Photo</option>
+                      <option value="assets/mask-kathakali-green.jpg" data-i18n="photoOptGreen">Green Folk Warrior Photo</option>
+                      <option value="assets/mask-kathakali-dual.jpg" data-i18n="photoOptDual">Dual-Tone Folk Wall Photo</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:0.8rem;">
+                  <label for="sellMaskPhotoFile" data-i18n="uploadPhotoLabel">Or Upload Your Own Mask Photo (Optional)</label>
+                  <input id="sellMaskPhotoFile" type="file" accept="image/*" />
+                </div>
+                <div class="field" style="margin-top:0.8rem;">
+                  <label for="sellMaskStory" data-i18n="backstoryLabel">Artisan Backstory / Craft Details</label>
+                  <textarea id="sellMaskStory" rows="2">Hand-sculpted in Charida river clay and paper-mâché with natural mineral pigments and ornate chala crown.</textarea>
+                </div>
+                <button type="submit" class="btn btn-forest" style="width:100%; margin-top:1rem;" data-i18n="publishMaskBtn">
+                  + Publish Mask to Live Storefront
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Seller Tab 3: Post Fest / Event Alert -->
+          <div class="proto-panel" id="seller-notify">
+            <div class="proto-split">
+              <form id="sellerPublishEventForm" class="output-card">
+                <h3 style="margin-bottom:0.35rem;" data-i18n="notifyPublishTitle">Publish a Cultural Fest or Event Notification</h3>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;" data-i18n="notifyPublishDesc">
+                  Publishing an event updates the live top announcement bar across the website, adds it to the Upcoming Fests feed, and notifies subscribed visitors.
+                </p>
+                <div class="field" style="margin-bottom:0.75rem;">
+                  <label for="eventTitleInput" data-i18n="eventTitleLabel">Fest / Program Title</label>
+                  <input id="eventTitleInput" type="text" required placeholder="e.g., Sharadotsav Chhau Mask Exhibition &amp; Dance Night" data-i18n-placeholder="eventTitlePlaceholder" />
+                </div>
+                <div class="form-row" style="margin-top:0;">
+                  <div class="field">
+                    <label for="eventDateInput" data-i18n="eventDateLabel">Date &amp; Time</label>
+                    <input id="eventDateInput" type="text" required placeholder="e.g., Dec 18 · 6:00 PM IST" data-i18n-placeholder="eventDatePlaceholder" />
+                  </div>
+                  <div class="field">
+                    <label for="eventTypeInput" data-i18n="eventTypeLabel">Event Type</label>
+                    <select id="eventTypeInput">
+                      <option value="Cultural Fest &amp; Mela" data-i18n="eventType1">Cultural Fest &amp; Mela</option>
+                      <option value="Live Dance Program" data-i18n="eventType2">Live Dance Program</option>
+                      <option value="Artisan Workshop" data-i18n="eventType3">Artisan Workshop</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="margin-top:0.8rem;">
+                  <label for="eventVenueInput" data-i18n="eventVenueLabel">Venue</label>
+                  <input id="eventVenueInput" type="text" required value="116B NH, Mukhosgram Open Stage, Chourda" />
+                </div>
+                <div class="field" style="margin-top:0.8rem;">
+                  <label for="eventDescInput" data-i18n="eventMsgLabel">Announcement Message for Visitors</label>
+                  <textarea id="eventDescInput" rows="2" required placeholder="Live Chhau troupe performance, fresh Durga &amp; Mahishasura masks on display, and backstage artisan interaction." data-i18n-placeholder="eventMsgPlaceholder"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:1rem;" data-i18n="publishNotifyBtn">
+                  &#128226; Publish &amp; Notify Visitors Now
+                </button>
+              </form>
+
+              <div>
+                <h3 data-i18n="previewTitle">Active Visitor Notification Preview</h3>
+                <p style="font-size:0.88rem; color:var(--text-muted);">
+                  <span data-i18n="previewDescBefore">Your latest published alert appears at the top of every page and triggers an alert for your</span> <strong id="sellerSubCount">142</strong> <span data-i18n="previewDescAfter">subscribed visitors.</span>
+                </p>
+                <div class="output-card" id="sellerEventPreviewBox">
+                  <!-- Populated by app.js -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seller Tab 4: Dance Program Tickets -->
+          <div class="proto-panel" id="seller-tickets">
+            <h3 style="margin-bottom:0.25rem;" data-i18n="sellerTicketsTitle">Booked Dance Program Tickets</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0;" data-i18n="sellerTicketsDesc">
+              Check-in guests at the Mukhosgram Arena gate or verify online HD live-stream passes.
+            </p>
+            <div class="order-list" id="sellerTicketsList">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Heritage & Location -->
+    <section class="section" id="heritage">
+      <div class="container">
+        <div class="heritage-split">
+          <div class="heritage-photo">
+            <img src="assets/mask-durga.jpg" alt="Handcrafted Purulia Chhau Maa Durga mask with ornate pink and gold chala crown displayed on a wooden easel" />
+          </div>
+          <div>
+            <span class="eyebrow" data-i18n="heritageEyebrow">Charida Craft Heritage &middot; NH 116B</span>
+            <h2 data-i18n="heritageTitle">Crafted in Mukhosgram, Empowering 300+ Artisan Families</h2>
+            <p class="lead" data-i18n="heritageLead">
+              Every purchase and dance ticket supports Charida&rsquo;s traditional clay &amp; paper-m&acirc;ch&eacute; artisans,
+              especially women painters who lead the intricate brushwork, while sustaining local Chhau dance troupes.
+            </p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-card__num" data-i18n="p1Num">01 &middot; GI AUTHENTICITY</div>
+            <h4 data-i18n="p1Title">Dynamic QR Passport</h4>
+            <p data-i18n="p1Desc">Each mask carries a scannable QR tag verifying Purulia Chhau GI status and sharing the maker&rsquo;s family story.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-card__num" data-i18n="p2Num">02 &middot; ZERO MIDDLEMEN</div>
+            <h4 data-i18n="p2Title">Direct UPI Settlement</h4>
+            <p data-i18n="p2Desc">100% of mask earnings transfer directly to the artisan household upon kiosk packaging &amp; dispatch.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-card__num" data-i18n="p3Num">03 &middot; SAFE DISPATCH</div>
+            <h4 data-i18n="p3Title">India Post &amp; Molded Pulp</h4>
+            <p data-i18n="p3Desc">Crush-proof corrugated &amp; molded-pulp packaging dispatched via Dak Ghar Niryat Kendra along NH 116B.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-card__num" data-i18n="p4Num">04 &middot; VISIT CHARIDA</div>
+            <h4 data-i18n="p4Title">Village Facilitation Kiosk</h4>
+            <p data-i18n="p4Desc">Visit our 250 sq. ft. artisan desk &amp; cultural arena at 116B National Highway, Mukhosgram, Chourda &ndash; 723152.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title" data-i18n="footerBrand">MukhoshGram &middot; Charida Chhau Collective</div>
+          <p style="margin: 0 0 0.7rem; font-size: 0.9rem; max-width: 420px;" data-i18n="footerDesc">
+            Direct Chhau Mask Store, Live Dance Performance Stage, and Cultural Fest Hub supporting 300+ artisan families in Purulia.
+          </p>
+          <p style="margin: 0; font-size: 0.85rem; color: #f4c16d;" data-i18n="footerAddr">
+            116B National Highway, Mukhosgram, Chourda, West Bengal &ndash; 723152
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-title" data-i18n="footerVisitorsTitle">Visitors &amp; Buyers</div>
+          <ul class="footer-links">
+            <li><a href="#catalog" data-i18n="footerBuy1">Shop Handcrafted Masks</a></li>
+            <li><a href="#live-stage" data-i18n="footerBuy2">Watch Live Chhau Dance</a></li>
+            <li><a href="#live-stage" data-i18n="footerBuy3">Book Program Tickets</a></li>
+            <li><a href="#events" data-i18n="footerBuy4">Upcoming Cultural Fests</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-title" data-i18n="footerSellersTitle">Artisan Sellers</div>
+          <ul class="footer-links">
+            <li><a href="#seller-hub" onclick="switchSellerTab('orders')" data-i18n="footerSell1">Manage Orders</a></li>
+            <li><a href="#seller-hub" onclick="switchSellerTab('sell')" data-i18n="footerSell2">Sell a New Mask</a></li>
+            <li><a href="#seller-hub" onclick="switchSellerTab('notify')" data-i18n="footerSell3">Broadcast Event Alerts</a></li>
+            <li><a href="#seller-hub" onclick="switchSellerTab('tickets')" data-i18n="footerSell4">Verify Dance Tickets</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footerBot1">Charida Chhau Craft Digital Empowerment Initiative &middot; SIFC Project</span>
+        <span data-i18n="footerBot2">Purulia Chhau GI-Tag Heritage &middot; West Bengal</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Modal (Cart / Direct Order / QR Story / E-Ticket / Alert Subscription) -->
+  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="appToast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

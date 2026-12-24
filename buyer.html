@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MukhoshGram | Buyer Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Noto+Sans+Bengali:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="auth-top">
+    <div class="container auth-top-inner">
+      <span class="auth-brand">MukhoshGram</span>
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-main">
+    <div id="buyerRoot">
+      <div class="dash-card">
+        <h1 data-i18n="buyerDashboardTitle">Buyer Dashboard</h1>
+        <p class="auth-sub" id="buyerInfoLine"></p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h2 data-i18n="buyMaskTitle">Buy a Mask</h2>
+          <form id="buyMaskForm" class="auth-form">
+            <div class="field">
+              <label for="maskSelect" data-i18n="selectMask">Select Mask</label>
+              <select id="maskSelect"></select>
+            </div>
+            <div class="field">
+              <label for="maskQty" data-i18n="maskQty">Quantity</label>
+              <input id="maskQty" type="number" min="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="orderAddress" data-i18n="addressLabel">Address</label>
+              <input id="orderAddress" type="text" />
+            </div>
+            <div class="field">
+              <label for="orderPin" data-i18n="pinLabel">PIN</label>
+              <input id="orderPin" type="text" />
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="placeOrderBtn">Place Order</button>
+          </form>
+        </div>
+
+        <div class="dash-card">
+          <h2 data-i18n="ticketBookingTitle">Book a Ticket</h2>
+          <form id="bookTicketForm" class="auth-form">
+            <div class="field">
+              <label for="ticketProgramSelect" data-i18n="selectProgram">Program</label>
+              <select id="ticketProgramSelect"></select>
+            </div>
+            <div class="field">
+              <label data-i18n="ticketTier">Ticket Tier</label>
+              <select id="ticketTierSelect"></select>
+            </div>
+            <div class="field">
+              <label for="ticketQty" data-i18n="ticketCount">Number of Guests</label>
+              <select id="ticketQty">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ticketGuestName" data-i18n="guestName">Guest Name</label>
+              <input id="ticketGuestName" type="text" />
+            </div>
+            <div class="field">
+              <label for="ticketContact" data-i18n="orderContactLabel">Phone or Email</label>
+              <input id="ticketContact" type="text" />
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="bookTicketBtn">Book Ticket</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="buyerMyOrders">My Orders</h2>
+        <div id="buyerOrdersList"></div>
+      </div>
+
+      <div class="dash-card">
+        <h2 data-i18n="buyerMyTickets">My Tickets</h2>
+        <div id="buyerTicketsList"></div>
+      </div>
+    </div>
+  </main>
+
+  <button class="float-events" id="floatEventsBtn" data-i18n="floatingEventsBtn">&#128193;</button>
+  <div class="float-events-panel" id="floatEventsPanel" style="display:none;">
+    <h3 data-i18n="upcomingEvents">Upcoming Events</h3>
+    <div id="floatEventsList"></div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="i18n-pages.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+      function applyLang() {
+        if (typeof applyStaticTranslations === 'function') applyStaticTranslations();
+      }
+      function statusLabel(s) {
+        if (s === 'New') return t('statusNew');
+        if (s === 'Packed') return t('statusPacked');
+        if (s === 'Dispatched') return t('statusDispatched');
+        if (s === 'Delivered') return t('statusDelivered');
+        return s;
+      }
+
+      var session = null;
+      var masks = [];
+      var events = [];
+      var orders = [];
+      var tickets = [];
+
+      async function init() {
+        applyLang();
+        session = await MM.getSession();
+        var root = document.getElementById('buyerRoot');
+        if (!session || session.user.type !== 'buyer') {
+          root.innerHTML = '<p>' + t('loginRequired') + ' <a href="login.html">Login</a></p>';
+          return;
+        }
+
+        var info = document.getElementById('buyerInfoLine');
+        if (info) {
+          info.textContent =
+            (t('welcomeBuyer') + ', ' + session.user.name) +
+            ' | ' + (session.user.phone || session.user.email || '');
+        }
+
+        // prefill ticket guest name / contact
+        var guestInput = document.getElementById('ticketGuestName');
+        if (guestInput && session.user.name) guestInput.value = session.user.name;
+        var contactInput = document.getElementById('ticketContact');
+        if (contactInput && (session.user.phone || session.user.email)) {
+          contactInput.value = session.user.phone || session.user.email;
+        }
+
+        var masksData = await MM.api('/api/masks');
+        masks = masksData.masks || [];
+        var evData = await MM.api('/api/events');
+        events = evData.events || [];
+
+        // mask select
+        var maskSel = document.getElementById('maskSelect');
+        if (maskSel) {
+          maskSel.innerHTML = masks
+            .map(function (m) {
+              return (
+                '<option value="' + esc(m.id) + '">' + esc(m.title) + ' — ₹' + Number(m.price).toLocaleString('en-IN') + '</option>'
+              );
+            })
+            .join('');
+        }
+
+        // program select
+        var progSel = document.getElementById('ticketProgramSelect');
+        if (progSel) {
+          progSel.innerHTML = events
+            .map(function (ev) {
+              return '<option value="' + esc(ev.title) + '">' + esc(ev.title) + '</option>';
+            })
+            .join('');
+        }
+
+        // tier select with prices
+        var tierPrices = { 'General Arena Seat': 199, 'Front-Row Cultural Pass': 499, 'VIP Backstage & Mask Tour': 999, 'Online HD Live Stream Pass': 99 };
+        var tierSel = document.getElementById('ticketTierSelect');
+        if (tierSel) {
+          tierSel.innerHTML = Object.keys(tierPrices)
+            .map(function (tn) {
+              return '<option value="' + esc(tn) + '">' + esc(tn) + ' — ₹' + tierPrices[tn] + '</option>';
+            })
+            .join('');
+        }
+
+        await refreshOrders();
+        await refreshTickets();
+        renderFloatEvents();
+
+        // buy mask form
+        var bf = document.getElementById('buyMaskForm');
+        if (bf) {
+          bf.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var maskId = document.getElementById('maskSelect').value;
+            var qty = Number(document.getElementById('maskQty').value) || 1;
+            var payload = {
+              items: [{ id: maskId, qty: qty }],
+              address: document.getElementById('orderAddress').value.trim(),
+              pin: document.getElementById('orderPin').value.trim(),
+              phone: session.user.phone || session.user.email || ''
+            };
+            try {
+              await MM.api('/api/orders', { method: 'POST', body: payload });
+              await refreshOrders();
+            } catch (err) {
+              alert(err.message || 'Order failed');
+            }
+          });
+        }
+
+        // book ticket form
+        var tf = document.getElementById('bookTicketForm');
+        if (tf) {
+          tf.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var program = document.getElementById('ticketProgramSelect').value;
+            var tier = document.getElementById('ticketTierSelect').value;
+            var qty = Number(document.getElementById('ticketQty').value) || 1;
+            var unitPrice = tierPrices[tier] || 0;
+            var guestName = document.getElementById('ticketGuestName').value.trim();
+            var contact = document.getElementById('ticketContact').value.trim();
+            if (!program || !tier || !unitPrice || !guestName || !contact) {
+              alert('Please fill all fields');
+              return;
+            }
+            try {
+              await MM.api('/api/tickets', { method: 'POST', body: { program: program, tier: tier, qty: qty, unitPrice: unitPrice, guestName: guestName, contact: contact } });
+              await refreshTickets();
+            } catch (err) {
+              alert(err.message || 'Ticket booking failed');
+            }
+          });
+        }
+
+        // floating upcoming events button
+        var btn = document.getElementById('floatEventsBtn');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var panel = document.getElementById('floatEventsPanel');
+            if (!panel) return;
+            var hidden = panel.style.display === 'none';
+            panel.style.display = hidden ? 'block' : 'none';
+            if (!hidden) renderFloatEvents();
+          });
+        }
+      }
+
+      async function refreshOrders() {
+        try {
+          var data = await MM.api('/api/orders');
+          orders = data.orders || [];
+        } catch (err) {
+          orders = [];
+        }
+        var el = document.getElementById('buyerOrdersList');
+        if (!el) return;
+        if (!orders.length) {
+          el.innerHTML = '<p>' + t('noOrdersYet') + '</p>';
+          return;
+        }
+        el.innerHTML = orders
+          .map(function (o) {
+            var items = o.items.map(function (i) { return esc(i.title) + ' ×' + i.qty; }).join(', ');
+            return (
+              '<div class="order-row">' +
+              '<div style="flex:1; min-width:240px;">' +
+              '<div><strong>' + esc(o.id) + '</strong> <span class="status-badge status-' + esc(o.status) + '">' + esc(statusLabel(o.status)) + '</span></div>' +
+              '<div>' + esc(items) + ' — ₹' + Number(o.total).toLocaleString('en-IN') + '</div>' +
+              '</div>' +
+              '<div>₹' + Number(o.total).toLocaleString('en-IN') + '</div></div>'
+            );
+          })
+          .join('');
+      }
+
+      async function refreshTickets() {
+        try {
+          var data = await MM.api('/api/tickets');
+          tickets = data.tickets || [];
+        } catch (err) {
+          tickets = [];
+        }
+        var el = document.getElementById('buyerTicketsList');
+        if (!el) return;
+        if (!tickets.length) {
+          el.innerHTML = '<p>' + t('noTicketsYet') + '</p>';
+          return;
+        }
+        el.innerHTML = tickets
+          .map(function (tkt) {
+            return (
+              '<div class="order-row">' +
+              '<div style="flex:1; min-width:240px;">' +
+              '<div><strong>' + esc(tkt.id) + '</strong> — ' + esc(tkt.program) + '</div>' +
+              '<div>' + esc(tkt.tier) + ' × ' + tkt.qty + ' — ₹' + Number(tkt.total).toLocaleString('en-IN') + '</div>' +
+              '<div>' + esc(tkt.guestName) + ' (' + esc(tkt.contact) + ')</div>' +
+              '</div>' +
+              '<div>' + (tkt.checkedIn ? '<span style="color:var(--accent-forest);font-weight:700;">' + t('checkedInBadge') + '</span>' : '<span style="color:var(--text-soft);">' + t('checkInBtn') + '</span>') + '</div></div>'
+            );
+          })
+          .join('');
+      }
+
+      function renderFloatEvents() {
+        var el = document.getElementById('floatEventsList');
+        if (!el) return;
+        if (!events.length) {
+          el.innerHTML = '<p>' + t('noEvents') + '</p>';
+          return;
+        }
+        el.innerHTML = events
+          .map(function (ev) {
+            return (
+              '<div class="order-row">' +
+              '<div style="flex:1; min-width:240px;">' +
+              '<div><strong>' + esc(ev.title) + '</strong></div>' +
+              '<div>' + esc(ev.date) + ' · ' + esc(ev.venue) + '</div>' +
+              '</div>' +
+              '</div>'
+            );
+          })
+          .join('');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
